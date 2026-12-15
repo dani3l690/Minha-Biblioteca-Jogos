@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<title>Minha Biblioteca de Jogos</title>
+<style>
+  :root{
+    --bg:#0b0f17; --surface:#141b29; --surface2:#1b2436; --border:#26314a;
+    --text:#eef2f9; --muted:#9aa8bf; --accent:#7ee787; --accent2:#58a6ff;
+    --danger:#ff9d8a; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right)
+            env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  header{padding:20px 16px 8px;max-width:1100px;margin:0 auto}
+  h1{margin:0;font-size:1.55rem;line-height:1.2}
+  .subtitulo{margin:6px 0 0;color:var(--muted);font-size:.92rem}
+  main{max-width:1100px;margin:0 auto;padding:8px 16px 32px}
+
+  /* Resumo */
+  .resumo{background:linear-gradient(145deg,var(--surface2),var(--surface));
+    border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin:12px 0}
+  .resumo h2{margin:0 0 4px;font-size:1.05rem}
+  .resumo .total-promo{font-size:2rem;font-weight:800;color:var(--accent);line-height:1.15}
+  .resumo .linha-total{color:var(--muted);font-size:.9rem;margin-top:2px}
+  .resumo .linha-total s{color:var(--danger)}
+  .resumo .economia{color:var(--accent);font-weight:700}
+  .plat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+  .plat-card{background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+  .plat-card .nome{font-weight:700;display:flex;justify-content:space-between;gap:8px}
+  .plat-card .nome span:last-child{color:var(--muted);font-weight:500;font-size:.85rem}
+  .plat-card .promo{font-size:1.12rem;font-weight:800;color:var(--accent);margin-top:4px}
+  .plat-card .detalhe{color:var(--muted);font-size:.8rem;line-height:1.45;margin-top:2px}
+  .plat-card .detalhe s{color:var(--danger)}
+
+  /* Controles */
+  .controles{position:sticky;top:0;z-index:10;background:var(--bg);
+    padding:10px 0 8px;border-bottom:1px solid var(--border)}
+  .busca{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);
+    background:var(--surface);color:var(--text);font-size:1rem}
+  .busca:focus{outline:2px solid var(--accent2);outline-offset:1px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;padding:8px 13px;border-radius:999px;border:1px solid var(--border);
+    background:var(--surface);color:var(--text);font-size:.9rem;cursor:pointer}
+  .chip .qtd{color:var(--muted);font-size:.82rem}
+  .chip[aria-pressed="true"]{background:var(--accent2);border-color:var(--accent2);color:#06121f;font-weight:700}
+  .chip[aria-pressed="true"] .qtd{color:#24344d}
+  .selects{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .selects label{font-size:.78rem;color:var(--muted);display:block}
+  select{width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--border);
+    background:var(--surface);color:var(--text);font-size:.95rem}
+  .linha-acoes{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+  #resultado{color:var(--muted);font-size:.9rem}
+  #limpar{padding:8px 14px;border-radius:10px;border:1px solid var(--border);
+    background:var(--surface2);color:var(--text);font-size:.9rem;cursor:pointer}
+  #limpar:disabled{opacity:.45;cursor:default}
+
+  /* Cards */
+  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:14px}
+  @media (max-width:380px){.grade{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column}
+  .capa{position:relative;aspect-ratio:16/10;background:var(--surface2)}
+  .capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:2px;background:linear-gradient(145deg,#22304d,#141b29);color:var(--muted)}
+  .placeholder .inicial{font-size:2.6rem;font-weight:800;color:var(--accent2);line-height:1}
+  .placeholder .sem-capa{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase}
+  .corpo{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .badges{display:flex;flex-wrap:wrap;gap:5px}
+  .badge{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;
+    background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+  .badge.plat-Epic{color:#c9a7ff}.badge.plat-Steam{color:#8ecbff}
+  .badge.plat-GOG{color:#c4b5fd}.badge.plat-Xbox{color:#7ee787}
+  .nome-jogo{font-weight:700;line-height:1.3;font-size:.98rem}
+  .preco{margin-top:auto;padding-top:6px}
+  .preco .promo{font-size:1.15rem;font-weight:800;color:var(--accent)}
+  .preco .original{color:var(--danger);font-size:.86rem;margin-left:6px}
+  .preco .desconto{font-size:.75rem;font-weight:700;color:#06121f;background:var(--accent);
+    border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+  .preco .verificar{color:var(--muted);font-style:italic}
+  .fonte{color:var(--muted);font-size:.74rem;line-height:1.35;word-break:break-word}
+  .nota{color:var(--muted);font-size:.82rem}
+  .vazio{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 16px}
+  footer{max-width:1100px;margin:0 auto;padding:0 16px 36px;color:var(--muted);
+    font-size:.82rem;line-height:1.55}
+  footer p{margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎮 Minha Biblioteca de Jogos</h1>
+  <p class="subtitulo" id="subtitulo">Carregando…</p>
+</header>
+
+<main>
+  <section class="resumo" aria-label="Resumo de valores">
+    <h2>Quanto você tem em jogo</h2>
+    <div id="resumo-total"></div>
+    <div class="plat-grid" id="resumo-plataformas"></div>
+  </section>
+
+  <div class="controles">
+    <input class="busca" id="busca" type="search" inputmode="search"
+           placeholder="Buscar jogo pelo nome…" aria-label="Buscar jogo pelo nome">
+    <div class="chips" id="chips-plataforma" role="group" aria-label="Filtrar por plataforma"></div>
+    <div class="selects">
+      <label>Gênero
+        <select id="genero" aria-label="Filtrar por gênero"></select>
+      </label>
+      <label>Ordenar por
+        <select id="ordenacao" aria-label="Ordenação">
+          <option value="az">Nome (A–Z)</option>
+          <option value="za">Nome (Z–A)</option>
+          <option value="plataforma">Plataforma</option>
+          <option value="genero">Gênero</option>
+          <option value="maior-valor">Maior valor</option>
+          <option value="menor-valor">Menor valor</option>
+        </select>
+      </label>
+    </div>
+    <div class="linha-acoes">
+      <span id="resultado" aria-live="polite"></span>
+      <button id="limpar" type="button" disabled>Limpar filtros</button>
+    </div>
+  </div>
+
+  <section class="grade" id="grade" aria-label="Jogos"></section>
+</main>
+
+<footer>
+  <p><strong>Preços e capas de 15/12/2026.</strong> Preços consultados nessa data
+     (Steam BR, GOG BR e CheapShark com conversão USD→BRL) e podem ter mudado;
+     as somas contam só os jogos com preço encontrado. Jogos sem preço aparecem
+     como “verificar” e ficam por último na ordenação por valor.</p>
+  <p><strong>Base limpa:</strong> só jogos adquiridos na biblioteca — DLCs, pacotes,
+     ferramentas e itens incertos foram removidos na auditoria de 15/12/2026.</p>
+  <p>O app funciona offline; só as capas precisam de internet. Sem capa (ou sem
+     conexão), aparece um placeholder com a inicial do jogo.</p>
+</footer>
+
+<script src="dados.js"></script>
+<script src="logica.js"></script>
+<script>
+'use strict';
+(function () {
+  var L = window.BibliotecaLogica;
+  var dados = window.BIBLIOTECA_DADOS || { jogos: [] };
+  var jogos = dados.jogos || [];
+
+  var estado = { busca: '', plataforma: 'todas', genero: 'todos', ordenacao: 'az' };
+
+  function esc(texto) {
+    return String(texto == null ? '' : texto)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  /* ---------- Resumo ---------- */
+  var resumo = L.resumir(jogos);
+  var t = resumo.total;
+  document.getElementById('subtitulo').textContent =
+    t.jogos + ' jogos adquiridos · ' +
+    resumo.plataformas.map(function (p) { return p.plataforma + ' ' + p.jogos; }).join(' · ');
+  document.getElementById('resumo-total').innerHTML =
+    '<div class="total-promo">' + esc(L.formatarBRL(t.promo)) + '</div>' +
+    '<div class="linha-total">valor em promoção · de <s>' + esc(L.formatarBRL(t.original)) +
+    '</s> · economia de <span class="economia">' + esc(L.formatarBRL(t.economia)) + '</span></div>' +
+    '<div class="linha-total">' + t.comPreco + ' jogos com preço · ' +
+    t.semPreco + ' sem preço (verificar)</div>';
+  document.getElementById('resumo-plataformas').innerHTML =
+    resumo.plataformas.map(function (p) {
+      return '<div class="plat-card">' +
+        '<div class="nome"><span>' + esc(p.plataforma) + '</span><span>' + p.jogos + ' jogos</span></div>' +
+        '<div class="promo">' + esc(L.formatarBRL(p.promo)) + '</div>' +
+        '<div class="detalhe">de <s>' + esc(L.formatarBRL(p.original)) + '</s> · economia ' +
+          esc(L.formatarBRL(p.economia)) + '<br>' +
+          p.comPreco + ' com preço · ' + p.semPreco + ' sem preço</div>' +
+        '</div>';
+    }).join('');
+
+  /* ---------- Filtros ---------- */
+  var chipsEl = document.getElementById('chips-plataforma');
+  var plataformas = L.contarPor(jogos, 'plataforma');
+  chipsEl.innerHTML =
+    '<button type="button" class="chip" data-plataforma="todas" aria-pressed="true">Todas ' +
+      '<span class="qtd">(' + jogos.length + ')</span></button>' +
+    plataformas.map(function (p) {
+      return '<button type="button" class="chip" data-plataforma="' + esc(p.valor) +
+        '" aria-pressed="false">' + esc(p.valor) +
+        ' <span class="qtd">(' + p.total + ')</span></button>';
+    }).join('');
+  chipsEl.addEventListener('click', function (ev) {
+    var botao = ev.target.closest('.chip');
+    if (!botao) return;
+    estado.plataforma = botao.getAttribute('data-plataforma');
+    chipsEl.querySelectorAll('.chip').forEach(function (c) {
+      c.setAttribute('aria-pressed', String(c === botao));
+    });
+    renderizar();
+  });
+
+  var generoEl = document.getElementById('genero');
+  generoEl.innerHTML = '<option value="todos">Todos (' + jogos.length + ')</option>' +
+    L.contarPor(jogos, 'genero').map(function (g) {
+      return '<option value="' + esc(g.valor) + '">' + esc(g.valor) +
+        ' (' + g.total + ')</option>';
+    }).join('');
+  generoEl.addEventListener('change', function () {
+    estado.genero = generoEl.value;
+    renderizar();
+  });
+
+  var buscaEl = document.getElementById('busca');
+  buscaEl.addEventListener('input', function () {
+    estado.busca = buscaEl.value;
+    renderizar();
+  });
+
+  var ordenacaoEl = document.getElementById('ordenacao');
+  ordenacaoEl.addEventListener('change', function () {
+    estado.ordenacao = ordenacaoEl.value;
+    renderizar();
+  });
+
+  var limparEl = document.getElementById('limpar');
+  limparEl.addEventListener('click', function () {
+    estado = { busca: '', plataforma: 'todas', genero: 'todos', ordenacao: 'az' };
+    buscaEl.value = '';
+    generoEl.value = 'todos';
+    ordenacaoEl.value = 'az';
+    chipsEl.querySelectorAll('.chip').forEach(function (c) {
+      c.setAttribute('aria-pressed',
+        String(c.getAttribute('data-plataforma') === 'todas'));
+    });
+    renderizar();
+  });
+
+  /* ---------- Cards ---------- */
+  function cardHTML(j) {
+    var inicial = esc((j.nome || '?').trim().charAt(0).toUpperCase() || '?');
+    var capa = '<div class="placeholder" aria-hidden="true">' +
+      '<span class="inicial">' + inicial + '</span>' +
+      '<span class="sem-capa">sem capa</span></div>';
+    if (j.capa_url) {
+      capa += '<img src="' + esc(j.capa_url) + '" alt="Capa de ' + esc(j.nome) +
+        '" loading="lazy" decoding="async" referrerpolicy="no-referrer" ' +
+        'onerror="this.remove()">';
+    }
+    var preco;
+    if (L.temPreco(j)) {
+      preco = '<span class="promo">' + esc(L.formatarBRL(j.preco_promo_brl)) + '</span>';
+      if (j.preco_original_brl != null && j.preco_original_brl > j.preco_promo_brl) {
+        preco += '<s class="original">' + esc(L.formatarBRL(j.preco_original_brl)) + '</s>';
+        var pct = Math.round((1 - j.preco_promo_brl / j.preco_original_brl) * 100);
+        if (pct > 0) preco += '<span class="desconto">-' + pct + '%</span>';
+      }
+    } else {
+      preco = '<span class="verificar">preço: verificar</span>';
+    }
+    var fonte = j.preco_fonte
+      ? '<div class="fonte">Preço: ' + esc(j.preco_fonte) + ' · 15/12/2026</div>' : '';
+    var nota = j.nota ? '<div class="nota">' + esc(j.nota) + '</div>' : '';
+    return '<article class="card">' +
+      '<div class="capa">' + capa + '</div>' +
+      '<div class="corpo">' +
+        '<div class="badges">' +
+          '<span class="badge plat-' + esc(j.plataforma) + '">' + esc(j.plataforma) + '</span>' +
+          (j.genero ? '<span class="badge">' + esc(j.genero) + '</span>' : '') +
+        '</div>' +
+        '<div class="nome-jogo">' + esc(j.nome) + '</div>' + nota +
+        '<div class="preco">' + preco + '</div>' + fonte +
+      '</div></article>';
+  }
+
+  var gradeEl = document.getElementById('grade');
+  var resultadoEl = document.getElementById('resultado');
+  function renderizar() {
+    var lista = L.ordenarJogos(L.filtrarJogos(jogos, estado), estado.ordenacao);
+    gradeEl.innerHTML = lista.length
+      ? lista.map(cardHTML).join('')
+      : '<div class="vazio">Nenhum jogo encontrado com esses filtros.<br>' +
+        'Tente outra busca ou limpe os filtros.</div>';
+    resultadoEl.textContent = 'Mostrando ' + lista.length + ' de ' + jogos.length + ' jogos';
+    limparEl.disabled = !(estado.busca || estado.plataforma !== 'todas' ||
+      estado.genero !== 'todos' || estado.ordenacao !== 'az');
+  }
+
+  renderizar();
+})();
+</script>
+</body>
+</html>
