@@ -34,7 +34,7 @@ jobs:
         run: npm test
       - name: Add Android platform
         run: |
-          if [ ! -d android ]; then npx cap add android; fi
+          if [ ! -d android ]; then npx cap add android && unzip -o biblioteca-icones.zip -d /tmp/icones && cp -r $(find /tmp/icones -type d -name 'mipmap-*') android/app/src/main/res/ && ls -l android/app/src/main/res/mipmap-*/ic_launcher.png; fi
           npx cap sync android
       - name: Build debug APK
         run: |
@@ -53,4 +53,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk MinhaBibliotecaDeJogos.apk
-          gh release create v1.0.0 MinhaBibliotecaDeJogos.apk --title "Minha Biblioteca de Jogos 1.0.0" --notes "APK Android com a biblioteca do Ed (748 jogos, capas, precos de 15/12/2026). Instale permitindo fontes desconhecidas." || gh release upload v1.0.0 MinhaBibliotecaDeJogos.apk --clobber
+          gh release create v1.0.1 MinhaBibliotecaDeJogos.apk --title "Minha Biblioteca de Jogos 1.0.1" --notes "APK Android com a biblioteca do Ed (748 jogos, capas, precos de 15/12/2026). Instale permitindo fontes desconhecidas." || gh release upload v1.0.1 MinhaBibliotecaDeJogos.apk --clobber
